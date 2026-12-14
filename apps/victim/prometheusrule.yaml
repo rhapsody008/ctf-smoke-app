@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: "victim-alerts"
+  namespace: "ctf-smoke"
+  labels:
+    app: victim
+    release: kube-prometheus-stack
+    prometheus.kommander.d2iq.io/select: "true"
+spec:
+  groups:
+    - name: noodle-bar
+      rules:
+        - alert: CTFShopDown
+          expr: 'up{namespace="ctf-smoke",service="victim"} == 0'
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "the Noodle Bar is not answering Prometheus"

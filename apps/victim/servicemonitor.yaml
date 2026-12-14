@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: "victim"
+  namespace: "ctf-smoke"
+  labels:
+    app: victim
+    release: kube-prometheus-stack
+    prometheus.kommander.d2iq.io/select: "true"
+spec:
+  namespaceSelector:
+    matchNames:
+      - "ctf-smoke"
+  selector:
+    matchLabels:
+      app: victim
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: "victim"
-          image: "registry.ntnxlab.local/library/victim:1.1.0"
+          image: "registry.ntnxlab.local/library/victim:1.2.0"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -69,11 +69,13 @@ spec:
                 fieldRef:
                   fieldPath: metadata.labels['kustomize.toolkit.fluxcd.io/name']
             - name: IMAGE
-              value: "registry.ntnxlab.local/library/victim:1.1.0"
+              value: "registry.ntnxlab.local/library/victim:1.2.0"
             - name: HARBOR_HOST
               value: "registry.ntnxlab.local"
             - name: BASE_PATH
               value: "/noodle-bar/ctf-smoke"
+            - name: SUPPLIER_URL
+              value: "http://supplier.default.svc:8080"
           resources:
             requests:
               cpu: 50m

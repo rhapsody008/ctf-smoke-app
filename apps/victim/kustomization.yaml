@@ -4,3 +4,5 @@ resources:
   - "manifest.yaml"
   - "service.yaml"
   - "ingress.yaml"
+  - "servicemonitor.yaml"
+  - "prometheusrule.yaml"

@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "victim"
+  namespace: "ctf-smoke"
+  labels:
+    "app": "victim"
+    app.kubernetes.io/version: "1"
+    cost-center: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      "app": "victim"
+  template:
+    metadata:
+      labels:
+        "app": "victim"
+        app.kubernetes.io/version: "1"
+        cost-center: shop
+        kustomize.toolkit.fluxcd.io/name: "ctf-smoke-app"
+    spec:
+      serviceAccountName: default
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: "victim"
+          image: "registry.ntnxlab.local/library/victim:v1"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: SERVICE_ACCOUNT
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.serviceAccountName
+            - name: APP_VERSION
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['app.kubernetes.io/version']
+            - name: COST_CENTER
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['cost-center']
+            - name: MANAGED_BY
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['kustomize.toolkit.fluxcd.io/name']
+            - name: IMAGE
+              value: "registry.ntnxlab.local/library/victim:v1"
+            - name: HARBOR_HOST
+              value: "registry.ntnxlab.local"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

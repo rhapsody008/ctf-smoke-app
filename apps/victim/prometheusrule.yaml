@@ -13,7 +13,7 @@ spec:
       rules:
         - alert: CTFShopDown
           expr: 'up{namespace="ctf-smoke",service="victim"} == 0'
-          for: 1m
+          for: 30s
           labels:
             severity: critical
           annotations:

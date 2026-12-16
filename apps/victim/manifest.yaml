@@ -9,6 +9,8 @@ metadata:
     cost-center: shop
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       "app": "victim"
@@ -26,11 +28,16 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         runAsGroup: 65532
+        fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      volumes:
+        - name: ledger
+          persistentVolumeClaim:
+            claimName: "victim-ledger"
       containers:
         - name: "victim"
-          image: "registry.ntnxlab.local/library/victim:1.3.3"
+          image: "registry.ntnxlab.local/library/victim:1.3.4"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -69,13 +76,18 @@ spec:
                 fieldRef:
                   fieldPath: metadata.labels['kustomize.toolkit.fluxcd.io/name']
             - name: IMAGE
-              value: "registry.ntnxlab.local/library/victim:1.3.3"
+              value: "registry.ntnxlab.local/library/victim:1.3.4"
             - name: HARBOR_HOST
               value: "registry.ntnxlab.local"
             - name: BASE_PATH
               value: "/noodle-bar/ctf-smoke"
             - name: SUPPLIER_URL
               value: "http://supplier.default.svc:8080"
+            - name: LEDGER_DIR
+              value: "/data"
+          volumeMounts:
+            - name: ledger
+              mountPath: /data
           resources:
             requests:
               cpu: 50m

@@ -9,8 +9,14 @@ metadata:
     cost-center: shop
 spec:
   replicas: 1
+  # The ledger volume is ReadWriteOnce: stop the old pod before the new one starts.
+  # Not `Recreate`: server-side apply (Flux) cannot drop the defaulted rollingUpdate
+  # of an existing Deployment, so switching an existing shop to Recreate is rejected.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       "app": "victim"

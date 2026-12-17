@@ -4,14 +4,11 @@ metadata:
   name: "victim"
   namespace: "ctf-smoke"
   labels:
-    "app": "victim"
-    app.kubernetes.io/version: "1"
-    cost-center: shop
+    app: victim
+    app.kubernetes.io/version: "2"
+    ctf.nkp/scenario: "03"
 spec:
   replicas: 1
-  # The ledger volume is ReadWriteOnce: stop the old pod before the new one starts.
-  # Not `Recreate`: server-side apply (Flux) cannot drop the defaulted rollingUpdate
-  # of an existing Deployment, so switching an existing shop to Recreate is rejected.
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -24,8 +21,7 @@ spec:
     metadata:
       labels:
         "app": "victim"
-        app.kubernetes.io/version: "1"
-        cost-center: shop
+        app.kubernetes.io/version: "2"
         kustomize.toolkit.fluxcd.io/name: "ctf-smoke-app"
     spec:
       serviceAccountName: default
@@ -43,7 +39,7 @@ spec:
             claimName: "victim-ledger"
       containers:
         - name: "victim"
-          image: "registry.ntnxlab.local/library/victim:1.3.5"
+          image: "docker.io/library/victim:1.3.5"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -82,7 +78,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.labels['kustomize.toolkit.fluxcd.io/name']
             - name: IMAGE
-              value: "registry.ntnxlab.local/library/victim:1.3.5"
+              value: "docker.io/library/victim:1.3.5"
             - name: HARBOR_HOST
               value: "registry.ntnxlab.local"
             - name: BASE_PATH
@@ -94,13 +90,6 @@ spec:
           volumeMounts:
             - name: ledger
               mountPath: /data
-          resources:
-            requests:
-              cpu: 50m
-              memory: 32Mi
-            limits:
-              cpu: 200m
-              memory: 128Mi
           readinessProbe:
             httpGet:
               path: /readyz
